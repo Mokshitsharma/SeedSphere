@@ -2,6 +2,12 @@
 
 An online store for premium agricultural seeds, with cart, wishlist, Razorpay checkout and an admin dashboard.
 
+<!-- headline -->
+- Full storefront: cart, wishlist, admin dashboard and Razorpay with server-side signature checks
+
+[**Research notes**](docs/RESEARCH_NOTES.md)
+<!-- /headline -->
+
 ## Problem statement
 
 Farmers and small buyers who want quality agricultural seeds online often deal with cluttered sites, unclear
@@ -43,10 +49,5 @@ npm run dev
 ## Results
 
 A working storefront with payment order creation and server-side signature verification.
-
-## Limitations and future work
-
-- No delivery tracking or order emails yet.
-- Product search is basic; add filters by crop, season and region.
 
 <!-- 8-layer -->
