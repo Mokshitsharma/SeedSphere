@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import CartRecommendations from '../components/CartRecommendations';
 
 const CartPage: React.FC = () => {
-  const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
+  const { cart, removeFromCart, updateQuantity, subtotal, shipping, totalPrice, totalItems } = useCart();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -58,7 +58,7 @@ const CartPage: React.FC = () => {
                       {item.name}
                     </Link>
                     <p className="text-sm text-stone-400 mt-1 uppercase tracking-wider font-bold">{item.category}</p>
-                    <p className="text-emerald-700 font-bold mt-2">${item.price.toFixed(2)}</p>
+                    <p className="text-emerald-700 font-bold mt-2">₹{item.price.toFixed(2)}</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="flex items-center bg-stone-50 rounded-xl p-1 border border-stone-200">
@@ -103,19 +103,15 @@ const CartPage: React.FC = () => {
             <div className="space-y-4 mb-8">
               <div className="flex justify-between text-stone-500 font-medium">
                 <span>Subtotal</span>
-                <span>${totalPrice.toFixed(2)}</span>
+                <span>₹{subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-stone-500 font-medium">
                 <span>Shipping</span>
-                <span className="text-emerald-600 font-bold">FREE</span>
-              </div>
-              <div className="flex justify-between text-stone-500 font-medium">
-                <span>Tax</span>
-                <span>$0.00</span>
+                <span className="text-emerald-600 font-bold">{shipping ? `₹${shipping.toFixed(2)}` : 'FREE'}</span>
               </div>
               <div className="pt-4 border-t border-stone-100 flex justify-between items-center">
                 <span className="text-xl font-bold text-stone-900">Total</span>
-                <span className="text-2xl font-bold text-emerald-700">${totalPrice.toFixed(2)}</span>
+                <span className="text-2xl font-bold text-emerald-700">₹{totalPrice.toFixed(2)}</span>
               </div>
             </div>
             <Link

@@ -1,23 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Leaf, Sprout, Droplets, Sun, Database, Flower2, Wrench, FlaskConical, ShieldAlert, Wheat, Bean, Flame } from 'lucide-react';
-import { fetchProducts, seedProducts } from '../data/products';
+import { ArrowRight, Leaf, Sprout, Droplets, Sun, Flower2, Wrench, FlaskConical, ShieldAlert, Wheat, Bean, Flame } from 'lucide-react';
+import { fetchProducts } from '../data/products';
 import { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import { motion } from 'motion/react';
-import { auth } from '../firebase';
-import { onAuthStateChanged } from 'firebase/auth';
 
 const HomePage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setIsAdmin(user?.email === 'mokshitsharmalaptop@gmail.com');
-    });
-
     const loadProducts = async () => {
       try {
         const data = await fetchProducts();
@@ -29,17 +22,10 @@ const HomePage: React.FC = () => {
       }
     };
     loadProducts();
-    return () => unsubscribe();
   }, []);
 
-  const featuredProducts = products.filter(p => p.featured).slice(0, 4);
-
-  const handleSeed = async () => {
-    if (window.confirm('Seed initial products to Firestore?')) {
-      await seedProducts();
-      window.location.reload();
-    }
-  };
+  const marked = products.filter(p => p.featured);
+  const featuredProducts = (marked.length ? marked : products).slice(0, 4);
 
   const categories = [
     { name: 'Vegetables', icon: <Sprout className="h-6 w-6" />, color: 'bg-emerald-100 text-emerald-700' },
@@ -89,14 +75,6 @@ const HomePage: React.FC = () => {
               >
                 Shop Collection <ArrowRight className="h-5 w-5" />
               </Link>
-              {isAdmin && (
-                <button
-                  onClick={handleSeed}
-                  className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-md transition-all border border-white/20 flex items-center gap-2"
-                >
-                  <Database className="h-5 w-5" /> Seed Database
-                </button>
-              )}
             </div>
           </motion.div>
         </div>

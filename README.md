@@ -3,7 +3,8 @@
 An online store for premium agricultural seeds, with cart, wishlist, Razorpay checkout and an admin dashboard.
 
 <!-- headline -->
-- Full storefront: cart, wishlist, admin dashboard and Razorpay with server-side signature checks
+- Full storefront of 100 seed varieties with Razorpay checkout: the server sets every price and checks every payment signature
+- 11 automated tests cover pricing, payments, order tracking and admin access; try it with one command, no keys needed
 
 [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
@@ -22,16 +23,19 @@ with Razorpay, and manage the catalogue from an admin dashboard. Products are st
 
 - Product list, product detail, cart, wishlist and checkout pages.
 - Cart recommendations based on what is already in the cart.
-- Razorpay payments: the server creates the order (`/api/create-order`) and verifies the signature
-  (`/api/verify-payment`).
-- Admin dashboard to add and edit products.
-- Firestore security rules (`firestore.rules`).
+- Razorpay payments: the browser sends only product ids and quantities. The server works out the total, creates the
+  order (`/api/create-order`) and verifies the payment signature (`/api/verify-payment`).
+- Order tracking with the order number and phone number, without showing the address.
+- Admin dashboard to add, edit and delete products, see orders and move them from paid to delivered. The server
+  checks the Google sign-in on every admin request.
+- Cart and wishlist survive a page reload.
+- Firestore security rules (`firestore.rules`) that keep orders private.
 
 ## Architecture
 
 ```
-React (Vite) pages -> Cart/Wishlist context -> Firestore (products, orders)
-                   -> Express server.ts -> Razorpay order + signature check
+React (Vite) pages -> /api -> Express (server/app.ts) -> Store: Firestore, or memory in demo mode
+                                                      -> Payments: Razorpay order + signature check
 ```
 
 ## Tech stack
@@ -40,14 +44,25 @@ TypeScript, React, Vite, Tailwind CSS, Firebase (Firestore, Admin SDK), Express,
 
 ## Setup
 
+Try it without any account. Products and orders live in memory and payments are simulated:
+
 ```bash
 npm install
-cp .env.example .env   # Firebase and Razorpay keys
-npm run dev
+npm run demo           # http://localhost:3000, admin at /admin
 ```
+
+Run it with real services:
+
+```bash
+cp .env.example .env   # Firebase, Razorpay and admin emails
+npm run dev
+npm run build && NODE_ENV=production npm start
+```
+
+Checks: `npm test`, `npm run lint`.
 
 ## Results
 
-A working storefront with payment order creation and server-side signature verification.
+A working storefront: browse, order, pay, track and manage, tested end to end against the server's API.
 
 <!-- 8-layer -->

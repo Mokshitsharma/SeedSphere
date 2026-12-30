@@ -69,7 +69,7 @@ const WishlistPage: React.FC = () => {
                     </h3>
                     <p className="text-sm text-stone-400 font-bold uppercase tracking-wider">{product.category}</p>
                   </div>
-                  <span className="text-xl font-bold text-emerald-700">${product.price.toFixed(2)}</span>
+                  <span className="text-xl font-bold text-emerald-700">₹{product.price.toFixed(2)}</span>
                 </div>
                 <p className="text-stone-500 text-sm line-clamp-2 mb-6">{product.description}</p>
                 <div className="flex gap-3">

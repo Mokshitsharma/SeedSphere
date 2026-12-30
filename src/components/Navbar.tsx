@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { auth } from '../firebase';
+import { checkAdmin } from '../lib/api';
 import { signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 
 const Navbar: React.FC = () => {
@@ -12,11 +13,13 @@ const Navbar: React.FC = () => {
   const { wishlist } = useWishlist();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      checkAdmin().then(setIsAdmin);
     });
     return () => unsubscribe();
   }, []);
@@ -38,11 +41,10 @@ const Navbar: React.FC = () => {
     }
   };
 
-  const isAdmin = user?.email === 'mokshitsharmalaptop@gmail.com';
-
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Products', path: '/products' },
+    { name: 'Track Order', path: '/track' },
     ...(isAdmin ? [{ name: 'Admin', path: '/admin' }] : []),
   ];
 

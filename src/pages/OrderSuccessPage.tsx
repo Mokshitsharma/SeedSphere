@@ -44,7 +44,7 @@ const OrderSuccessPage: React.FC = () => {
           </div>
           <div>
             <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Total Amount</p>
-            <p className="text-lg font-bold text-emerald-700">${lastOrder.total.toFixed(2)}</p>
+            <p className="text-lg font-bold text-emerald-700">₹{lastOrder.total.toFixed(2)}</p>
           </div>
         </div>
 
@@ -65,7 +65,7 @@ const OrderSuccessPage: React.FC = () => {
                     <p className="text-sm font-bold text-stone-900">{item.name}</p>
                     <p className="text-xs text-stone-400">Quantity: {item.quantity}</p>
                   </div>
-                  <span className="text-sm font-bold text-stone-900">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="text-sm font-bold text-stone-900">₹{(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -101,6 +101,12 @@ const OrderSuccessPage: React.FC = () => {
       </motion.div>
 
       <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <Link
+          to={`/track?order=${encodeURIComponent(lastOrder.orderId)}`}
+          className="w-full sm:w-auto px-8 py-4 bg-stone-900 text-white font-bold rounded-2xl hover:bg-stone-800 transition-all flex items-center justify-center gap-2"
+        >
+          <Package className="h-5 w-5" /> Track Order
+        </Link>
         <Link
           to="/products"
           className="w-full sm:w-auto px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"

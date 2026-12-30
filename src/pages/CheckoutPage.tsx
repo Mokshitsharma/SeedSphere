@@ -1,8 +1,18 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { ArrowLeft, CreditCard, ShieldCheck, Lock } from 'lucide-react';
 import { motion } from 'motion/react';
+import { api } from '../lib/api';
+
+const loadRazorpay = () => new Promise<void>((resolve, reject) => {
+  if ((window as any).Razorpay) return resolve();
+  const script = document.createElement('script');
+  script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.onload = () => resolve();
+  script.onerror = () => reject(new Error('The payment page did not load. Are you online?'));
+  document.body.appendChild(script);
+});
 
 const CheckoutPage: React.FC = () => {
   const { cart, totalPrice, clearCart, setLastOrder } = useCart();
@@ -16,119 +26,53 @@ const CheckoutPage: React.FC = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (cart.length === 0) {
-    navigate('/cart');
-    return null;
-  }
+  const [error, setError] = useState('');
+  const paid = useRef(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const confirm = async (payment: object) => {
+    const { orderId, total } = await api<{ orderId: string; total: number }>('/api/verify-payment', { method: 'POST', body: payment });
+    setLastOrder({
+      ...formData, items: [...cart], total, orderId,
+      date: new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }),
+    });
+    paid.current = true;
+    clearCart();
+    navigate('/order-success');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-
-    try {
-      // 1. Create Order on Backend
-      const orderResponse = await fetch('/api/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: totalPrice, customer: formData }),
-      });
-
-      const orderData = await orderResponse.json();
-      if (!orderResponse.ok) {
-        throw new Error(orderData.details || orderData.error || 'Failed to create order');
-      }
-      const { orderId, amount, currency, keyId } = orderData;
-
-      // 2. Load Razorpay Script
-      const loadScript = (src: string) => {
-        return new Promise((resolve) => {
-          const script = document.createElement('script');
-          script.src = src;
-          script.onload = () => resolve(true);
-          script.onerror = () => resolve(false);
-          document.body.appendChild(script);
-        });
-      };
-
-      const res = await loadScript('https://checkout.razorpay.com/v1/checkout.js');
-      if (!res) {
-        alert('Razorpay SDK failed to load. Are you online?');
-        setIsSubmitting(false);
-        return;
-      }
-
-      // 3. Open Razorpay Checkout
-      const options = {
-        key: keyId, 
-        amount: amount,
-        currency: currency,
-        name: "SeedSphere",
-        description: "Premium Seed Purchase",
-        order_id: orderId,
-        handler: async (response: any) => {
-          try {
-            // 4. Verify Payment on Backend
-            const verifyResponse = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                ...response,
-                customer: formData,
-                items: cart,
-                amount: totalPrice
-              }),
-            });
-
-            const verifyData = await verifyResponse.json();
-            if (verifyData.success) {
-              const orderDetails = {
-                ...formData,
-                items: [...cart],
-                total: totalPrice,
-                orderId: verifyData.orderId,
-                date: new Date().toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                }),
-              };
-
-              setLastOrder(orderDetails);
-              clearCart();
-              navigate('/order-success');
-            } else {
-              alert('Payment verification failed');
-            }
-          } catch (err) {
-            console.error('Verification error:', err);
-            alert('Something went wrong during verification');
-          } finally {
-            setIsSubmitting(false);
-          }
-        },
-        prefill: {
-          name: formData.name,
-          contact: formData.phone,
-        },
-        theme: {
-          color: "#059669",
-        },
-      };
-
-      const paymentObject = new (window as any).Razorpay(options);
-      paymentObject.open();
-    } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Failed to initiate checkout');
+    setError('');
+    const fail = (err: unknown) => {
+      setError((err as Error).message);
       setIsSubmitting(false);
+    };
+    try {
+      const order = await api<any>('/api/create-order', {
+        method: 'POST',
+        body: { customer: formData, items: cart.map(({ id, quantity }) => ({ id, quantity })) },
+      });
+      if (order.demoPayment) return await confirm(order.demoPayment); // demo mode: nothing is charged
+      await loadRazorpay();
+      new (window as any).Razorpay({
+        key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId,
+        name: 'SeedSphere', description: 'Seed order',
+        prefill: { name: formData.name, contact: formData.phone }, theme: { color: '#059669' },
+        handler: (response: object) => void confirm(response).catch(fail),
+        modal: { ondismiss: () => setIsSubmitting(false) },
+      }).open();
+    } catch (err) {
+      fail(err);
     }
   };
+
+  if (cart.length === 0 && !paid.current) return <Navigate to="/cart" replace />;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -156,7 +100,7 @@ const CheckoutPage: React.FC = () => {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="John Doe"
+                  placeholder="Asha Verma"
                   className="w-full px-6 py-4 bg-white border border-stone-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 />
               </div>
@@ -168,7 +112,7 @@ const CheckoutPage: React.FC = () => {
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="98765 43210"
                   className="w-full px-6 py-4 bg-white border border-stone-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 />
               </div>
@@ -188,17 +132,22 @@ const CheckoutPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-stone-500">Pincode / Zip Code</label>
+              <label className="text-xs font-bold uppercase tracking-widest text-stone-500">Pincode</label>
               <input
                 required
                 type="text"
                 name="pincode"
                 value={formData.pincode}
                 onChange={handleInputChange}
-                placeholder="10001"
+                inputMode="numeric"
+                pattern="[1-9][0-9]{5}"
+                title="6-digit pincode"
+                placeholder="452001"
                 className="w-full px-6 py-4 bg-white border border-stone-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
             </div>
+
+            {error && <p role="alert" className="p-4 rounded-2xl bg-rose-50 text-rose-700">{error}</p>}
 
             <div className="pt-6">
               <div className="bg-stone-100 rounded-3xl p-8 border border-stone-200 mb-8">
@@ -207,7 +156,7 @@ const CheckoutPage: React.FC = () => {
                   Payment Method
                 </div>
                 <p className="text-sm text-stone-500 leading-relaxed">
-                  For this demo, we only support <strong>Cash on Delivery</strong>. Your order will be processed immediately.
+                  Pay by UPI, card or net banking through <strong>Razorpay</strong>.
                 </p>
               </div>
 

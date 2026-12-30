@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
+import { useSaved } from '../lib/useSaved';
 import { Product } from '../types';
 
 interface WishlistContextType {
@@ -12,7 +13,7 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [wishlist, setWishlist] = useState<Product[]>([]);
+  const [wishlist, setWishlist] = useSaved<Product[]>('seedsphere:wishlist', []);
 
   const addToWishlist = (product: Product) => {
     setWishlist((prev) => {

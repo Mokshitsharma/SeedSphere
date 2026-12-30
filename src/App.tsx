@@ -9,8 +9,9 @@ import { WishlistProvider } from './context/WishlistContext';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 import { auth } from './firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { checkAdmin } from './lib/api';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 
 // Pages
 import HomePage from './pages/HomePage';
@@ -20,27 +21,18 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderSuccessPage from './pages/OrderSuccessPage';
 import WishlistPage from './pages/WishlistPage';
-import AdminDashboard from './pages/AdminDashboard';
+import TrackOrderPage from './pages/TrackOrderPage';
 
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+
+/** Only hides the page: the server checks the sign-in on every admin request. */
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [allowed, setAllowed] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  useEffect(() => onAuthStateChanged(auth, () => void checkAdmin().then(setAllowed)), []);
 
-  if (loading) return null;
-
-  if (user?.email === 'mokshitsharmalaptop@gmail.com') {
-    return <>{children}</>;
-  }
-
-  return <Navigate to="/" replace />;
+  if (allowed === null) return null;
+  return allowed ? <>{children}</> : <Navigate to="/" replace />;
 };
 
 export default function App() {
@@ -57,13 +49,14 @@ export default function App() {
               <Route path="cart" element={<CartPage />} />
               <Route path="wishlist" element={<WishlistPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
+              <Route path="track" element={<TrackOrderPage />} />
               <Route path="order-success" element={<OrderSuccessPage />} />
             </Route>
             <Route 
               path="/admin" 
               element={
                 <ProtectedRoute>
-                  <AdminDashboard />
+                  <Suspense fallback={null}><AdminDashboard /></Suspense>
                 </ProtectedRoute>
               } 
             />

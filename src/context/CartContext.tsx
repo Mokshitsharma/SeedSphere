@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { priceCart } from '../lib/pricing';
+import { useSaved } from '../lib/useSaved';
 import { CartItem, Product, OrderDetails } from '../types';
 
 interface CartContextType {
@@ -18,7 +20,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useSaved<CartItem[]>('seedsphere:cart', []);
   const [lastOrder, setLastOrder] = useState<OrderDetails | null>(null);
 
   const addToCart = (product: Product, quantity: number = 1) => {
@@ -56,9 +58,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const shipping = subtotal > 500 || subtotal === 0 ? 0 : 50;
-  const totalPrice = subtotal + shipping;
+  const { subtotal, shipping, total: totalPrice } = priceCart(cart);
 
   return (
     <CartContext.Provider

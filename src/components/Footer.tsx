@@ -21,6 +21,7 @@ const Footer: React.FC = () => {
             <ul className="space-y-4 text-sm">
               <li><a href="/" className="hover:text-emerald-500 transition-colors">Home</a></li>
               <li><a href="/products" className="hover:text-emerald-500 transition-colors">All Products</a></li>
+              <li><a href="/track" className="hover:text-emerald-500 transition-colors">Track Order</a></li>
               <li><a href="/cart" className="hover:text-emerald-500 transition-colors">Shopping Cart</a></li>
             </ul>
           </div>
