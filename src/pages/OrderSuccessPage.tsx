@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { CheckCircle2, Package, Calendar, MapPin, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Check, Package, Calendar, MapPin, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 
 const OrderSuccessPage: React.FC = () => {
@@ -12,88 +12,112 @@ const OrderSuccessPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-24">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-20">
+      {/* Confirmation */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="text-center mb-16"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="text-center mb-14"
       >
-        <div className="inline-flex items-center justify-center w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full mb-8">
-          <CheckCircle2 className="h-12 w-12" />
-        </div>
-        <h1 className="text-4xl font-bold text-stone-900 mb-4">Order Confirmed!</h1>
-        <p className="text-stone-500 text-lg">
-          Thank you for your purchase, <span className="text-stone-900 font-bold">{lastOrder.name}</span>. Your seeds are being prepared for shipment.
+        <motion.div
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.15, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-flex items-center justify-center w-16 h-16 bg-forest text-paper rounded-full mb-8"
+        >
+          <Check className="h-7 w-7" strokeWidth={2.5} />
+        </motion.div>
+
+        <span className="label-caps text-clay block mb-4">Order confirmed</span>
+        <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink mb-5 leading-tight">
+          Thank you, {lastOrder.name.split(' ')[0]}.
+        </h1>
+        <p className="text-ink-soft text-lg leading-relaxed max-w-md mx-auto">
+          Your seeds are being packed. We'll text tracking details to{' '}
+          {lastOrder.phone} once they're on the way.
         </p>
       </motion.div>
 
+      {/* Receipt */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-white rounded-[40px] border border-stone-200 overflow-hidden shadow-xl shadow-stone-900/5"
+        transition={{ delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-parchment border border-linen rounded-2xl overflow-hidden"
       >
-        <div className="bg-stone-50 p-8 border-b border-stone-200 flex flex-wrap justify-between gap-6">
-          <div>
-            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Order Number</p>
-            <p className="text-lg font-bold text-stone-900">{lastOrder.orderId}</p>
+        <dl className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-linen border-b border-linen">
+          <div className="p-6">
+            <dt className="label-caps text-muted mb-1.5">Order</dt>
+            <dd className="text-sm font-medium text-ink break-all">
+              {lastOrder.orderId}
+            </dd>
           </div>
-          <div>
-            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Date</p>
-            <p className="text-lg font-bold text-stone-900">{lastOrder.date}</p>
+          <div className="p-6">
+            <dt className="label-caps text-muted mb-1.5">Date</dt>
+            <dd className="text-sm font-medium text-ink">{lastOrder.date}</dd>
           </div>
-          <div>
-            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Total Amount</p>
-            <p className="text-lg font-bold text-emerald-700">₹{lastOrder.total.toFixed(2)}</p>
+          <div className="p-6 col-span-2 sm:col-span-1 border-t sm:border-t-0 border-linen">
+            <dt className="label-caps text-muted mb-1.5">Total paid</dt>
+            <dd className="font-display text-lg font-semibold text-forest tabular-nums">
+              ₹{lastOrder.total.toFixed(2)}
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        <div className="p-8 md:p-12 space-y-12">
+        <div className="p-8 sm:p-10">
           {/* Items */}
-          <div>
-            <h3 className="flex items-center gap-2 text-stone-900 font-bold uppercase tracking-wider text-xs mb-6">
-              <Package className="h-4 w-4 text-emerald-600" />
-              Order Items
-            </h3>
-            <div className="space-y-4">
-              {lastOrder.items.map((item) => (
-                <div key={item.id} className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 border border-stone-100">
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  </div>
-                  <div className="flex-grow">
-                    <p className="text-sm font-bold text-stone-900">{item.name}</p>
-                    <p className="text-xs text-stone-400">Quantity: {item.quantity}</p>
-                  </div>
-                  <span className="text-sm font-bold text-stone-900">₹{(item.price * item.quantity).toFixed(2)}</span>
+          <h2 className="label-caps text-muted flex items-center gap-2 mb-6">
+            <Package className="h-3.5 w-3.5" /> Items
+          </h2>
+          <ul className="space-y-4 mb-10">
+            {lastOrder.items.map((item) => (
+              <li key={item.id} className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-paper border border-linen">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="flex-grow min-w-0">
+                  <p className="text-sm font-medium text-ink line-clamp-1">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-muted mt-0.5">
+                    Quantity: {item.quantity}
+                  </p>
+                </div>
+                <span className="text-sm font-medium text-ink tabular-nums">
+                  ₹{(item.price * item.quantity).toFixed(2)}
+                </span>
+              </li>
+            ))}
+          </ul>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-12 border-t border-stone-100">
-            {/* Shipping */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 pt-10 border-t border-linen">
             <div>
-              <h3 className="flex items-center gap-2 text-stone-900 font-bold uppercase tracking-wider text-xs mb-6">
-                <MapPin className="h-4 w-4 text-emerald-600" />
-                Shipping Address
-              </h3>
-              <p className="text-stone-600 text-sm leading-relaxed">
-                {lastOrder.name}<br />
-                {lastOrder.address}<br />
-                {lastOrder.pincode}<br />
-                Phone: {lastOrder.phone}
-              </p>
+              <h2 className="label-caps text-muted flex items-center gap-2 mb-4">
+                <MapPin className="h-3.5 w-3.5" /> Shipping to
+              </h2>
+              <address className="text-sm text-ink-soft leading-relaxed not-italic">
+                {lastOrder.name}
+                <br />
+                {lastOrder.address}
+                <br />
+                {lastOrder.pincode}
+                <br />
+                {lastOrder.phone}
+              </address>
             </div>
 
-            {/* Delivery Info */}
             <div>
-              <h3 className="flex items-center gap-2 text-stone-900 font-bold uppercase tracking-wider text-xs mb-6">
-                <Calendar className="h-4 w-4 text-emerald-600" />
-                Estimated Delivery
-              </h3>
-              <p className="text-stone-600 text-sm leading-relaxed">
-                Your order will be delivered within 3-5 business days. You will receive a tracking link via SMS once it's dispatched.
+              <h2 className="label-caps text-muted flex items-center gap-2 mb-4">
+                <Calendar className="h-3.5 w-3.5" /> What next
+              </h2>
+              <p className="text-sm text-ink-soft leading-relaxed">
+                We pack your order first; follow each step with your order number.
               </p>
             </div>
           </div>
@@ -103,21 +127,21 @@ const OrderSuccessPage: React.FC = () => {
       <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
         <Link
           to={`/track?order=${encodeURIComponent(lastOrder.orderId)}`}
-          className="w-full sm:w-auto px-8 py-4 bg-stone-900 text-white font-bold rounded-2xl hover:bg-stone-800 transition-all flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-8 py-4 border border-linen-deep text-ink text-sm font-semibold tracking-[0.1em] uppercase rounded-lg hover:border-forest hover:text-forest transition-colors text-center"
         >
-          <Package className="h-5 w-5" /> Track Order
+          Track order
         </Link>
         <Link
           to="/products"
-          className="w-full sm:w-auto px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-8 py-4 bg-forest text-paper text-sm font-semibold tracking-[0.1em] uppercase rounded-lg hover:bg-forest-dark transition-colors text-center"
         >
-          <ShoppingBag className="h-5 w-5" /> Continue Shopping
+          Keep shopping
         </Link>
         <Link
           to="/"
-          className="w-full sm:w-auto px-8 py-4 bg-stone-100 text-stone-900 font-bold rounded-2xl hover:bg-stone-200 transition-all flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-8 py-4 border border-linen-deep text-ink text-sm font-semibold tracking-[0.1em] uppercase rounded-lg hover:border-forest hover:text-forest transition-colors flex items-center justify-center gap-2"
         >
-          Back to Home <ArrowRight className="h-5 w-5" />
+          Home <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     </div>

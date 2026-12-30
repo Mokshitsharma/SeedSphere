@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Eye, Heart } from 'lucide-react';
+import { ShoppingBag, Heart } from 'lucide-react';
 import { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -16,73 +16,79 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const active = isInWishlist(product.id);
 
   return (
-    <motion.div
-      whileHover={{ y: -5 }}
-      className="group bg-white rounded-2xl border border-stone-200 overflow-hidden transition-all hover:shadow-xl hover:shadow-emerald-900/5"
+    <motion.article
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex flex-col h-full"
     >
-      <div className="relative aspect-[4/5] overflow-hidden">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-          <Link
-            to={`/product/${product.id}`}
-            className="p-3 bg-white rounded-full text-stone-900 hover:bg-emerald-600 hover:text-white transition-colors shadow-lg"
-          >
-            <Eye className="h-5 w-5" />
-          </Link>
-          <button
-            onClick={() => addToCart(product)}
-            className="p-3 bg-white rounded-full text-stone-900 hover:bg-emerald-600 hover:text-white transition-colors shadow-lg"
-          >
-            <ShoppingCart className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="absolute top-3 left-3 flex flex-col gap-2">
-          <span className="px-2 py-1 bg-white/90 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-stone-900 rounded-md border border-stone-200">
-            {product.category}
-          </span>
-        </div>
+      {/* Plate */}
+      <div className="relative overflow-hidden rounded-xl bg-parchment border border-linen">
+        <Link to={`/product/${product.id}`} className="block aspect-[4/5]">
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
+            referrerPolicy="no-referrer"
+          />
+        </Link>
+
+        <span className="label-caps absolute top-3 left-3 px-2.5 py-1 bg-paper/90 backdrop-blur-sm text-ink-soft rounded-md">
+          {product.category}
+        </span>
+
         <button
           onClick={(e) => {
             e.preventDefault();
             toggleWishlist(product);
           }}
-          className={`absolute top-3 right-3 p-2 rounded-full transition-all shadow-sm ${
-            active 
-              ? 'bg-rose-500 text-white scale-110' 
-              : 'bg-white/90 backdrop-blur-sm text-stone-400 hover:text-rose-500 opacity-0 group-hover:opacity-100'
+          aria-label={active ? 'Remove from wishlist' : 'Save to wishlist'}
+          aria-pressed={active}
+          className={`absolute top-3 right-3 p-2 rounded-full transition-all duration-200 ${
+            active
+              ? 'bg-bloom text-paper'
+              : 'bg-paper/90 backdrop-blur-sm text-muted hover:text-bloom md:opacity-0 md:group-hover:opacity-100'
           }`}
         >
           <Heart className={`h-4 w-4 ${active ? 'fill-current' : ''}`} />
         </button>
-      </div>
-      <div className="p-5">
-        <Link to={`/product/${product.id}`}>
-          <h3 className="text-lg font-semibold text-stone-900 group-hover:text-emerald-600 transition-colors line-clamp-1">
-            {product.name}
-          </h3>
-        </Link>
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <Link
-            to={`/product/${product.id}`}
-            className="flex-grow py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-all text-center"
-          >
-            View Details
-          </Link>
+
+        {/* Quick add — slides up from the plate edge */}
+        <div className="absolute inset-x-0 bottom-0 p-3 translate-y-full opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100">
           <button
             onClick={() => addToCart(product)}
-            className="p-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-all shadow-lg shadow-emerald-900/10"
-            title="Add to Cart"
+            className="w-full py-2.5 bg-forest text-paper text-xs font-semibold tracking-[0.12em] uppercase rounded-lg hover:bg-forest-dark transition-colors flex items-center justify-center gap-2"
           >
-            <ShoppingCart className="h-4 w-4" />
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Add to Cart
           </button>
         </div>
       </div>
-    </motion.div>
+
+      {/* Entry */}
+      <div className="pt-4 flex flex-col flex-grow">
+        <Link to={`/product/${product.id}`} className="group/title">
+          <h3 className="font-display text-lg font-semibold leading-snug text-ink group-hover/title:text-forest transition-colors line-clamp-1">
+            {product.name}
+          </h3>
+        </Link>
+        <p className="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2 flex-grow">
+          {product.description}
+        </p>
+
+        <div className="mt-3.5 pt-3.5 border-t border-linen flex items-baseline justify-between gap-3">
+          <span className="font-display text-lg font-semibold text-clay">
+            ₹{product.price.toFixed(2)}
+          </span>
+          <Link
+            to={`/product/${product.id}`}
+            className="label-caps text-ink-soft hover:text-forest transition-colors"
+          >
+            Details
+          </Link>
+        </div>
+      </div>
+    </motion.article>
   );
 };
 

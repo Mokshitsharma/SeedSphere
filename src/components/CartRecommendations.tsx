@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchProducts } from '../data/products';
 import { Product } from '../types';
 import { useCart } from '../context/CartContext';
-import ProductCard from './ProductCard';
-import { Sparkles } from 'lucide-react';
+import ProductCard from '../components/ProductCard';
 
 const CartRecommendations: React.FC = () => {
   const { cart } = useCart();
@@ -32,20 +31,18 @@ const CartRecommendations: React.FC = () => {
   if (loading || recommendations.length === 0) return null;
 
   return (
-    <div className="mt-20">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600">
-          <Sparkles className="h-6 w-6" />
-        </div>
-        <h2 className="text-2xl font-bold text-stone-900">Recommended for You</h2>
+    <section className="mt-28">
+      <div className="flex items-center gap-4 mb-10">
+        <span className="label-caps text-muted">Also in the catalogue</span>
+        <div className="rule-hair flex-grow" />
       </div>
-      
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
         {recommendations.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useWishlist } from '../context/WishlistContext';
-import { Heart, ShoppingBag, ArrowRight, Trash2, ShoppingCart } from 'lucide-react';
+import { Heart, ArrowRight, Trash2, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../context/CartContext';
 
@@ -11,83 +11,106 @@ const WishlistPage: React.FC = () => {
 
   if (wishlist.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-32 text-center">
-        <div className="bg-rose-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8">
-          <Heart className="h-10 w-10 text-rose-300" />
-        </div>
-        <h1 className="text-3xl font-bold text-stone-900 mb-4">Your wishlist is empty</h1>
-        <p className="text-stone-500 mb-10 max-w-sm mx-auto">
-          Save items you love to your wishlist and they'll appear here!
+      <div className="max-w-3xl mx-auto px-4 py-32 text-center">
+        <Heart className="h-8 w-8 text-linen-deep mx-auto mb-6" />
+        <h1 className="font-display text-3xl md:text-4xl font-semibold text-ink mb-4">
+          Nothing saved yet
+        </h1>
+        <p className="text-ink-soft mb-10 max-w-sm mx-auto leading-relaxed">
+          Tap the heart on any variety and it will be kept here for later.
         </p>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all"
+          className="inline-flex items-center gap-2 px-8 py-4 bg-forest text-paper text-sm font-semibold tracking-[0.1em] uppercase rounded-lg hover:bg-forest-dark transition-colors"
         >
-          Explore Seeds <ArrowRight className="h-5 w-5" />
+          Browse the catalogue <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex items-center justify-between mb-12">
-        <h1 className="text-4xl font-bold text-stone-900">My Wishlist</h1>
-        <span className="text-stone-500 font-medium">{wishlist.length} items</span>
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <header className="mb-12">
+        <div className="flex items-center gap-4 mb-6">
+          <span className="label-caps text-muted">Saved</span>
+          <div className="rule-hair flex-grow" />
+          <span className="label-caps text-muted">
+            {wishlist.length} {wishlist.length === 1 ? 'variety' : 'varieties'}
+          </span>
+        </div>
+        <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink">
+          Wishlist
+        </h1>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         <AnimatePresence mode="popLayout">
           {wishlist.map((product) => (
-            <motion.div
+            <motion.article
               key={product.id}
               layout
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="group bg-white rounded-3xl border border-stone-200 overflow-hidden hover:shadow-xl hover:shadow-stone-900/5 transition-all"
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="group flex flex-col bg-parchment border border-linen rounded-2xl overflow-hidden"
             >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  referrerPolicy="no-referrer"
-                />
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <Link to={`/product/${product.id}`} className="block h-full">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                </Link>
                 <button
                   onClick={() => removeFromWishlist(product.id)}
-                  className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full text-stone-400 hover:text-rose-500 transition-colors shadow-sm"
+                  aria-label={`Remove ${product.name} from wishlist`}
+                  className="absolute top-3 right-3 p-2 bg-paper/90 backdrop-blur-sm rounded-full text-muted hover:text-bloom transition-colors"
                 >
-                  <Trash2 className="h-5 w-5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
+                <span className="label-caps absolute top-3 left-3 px-2.5 py-1 bg-paper/90 backdrop-blur-sm text-ink-soft rounded-md">
+                  {product.category}
+                </span>
               </div>
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <h3 className="text-xl font-bold text-stone-900 group-hover:text-emerald-600 transition-colors">
+
+              <div className="p-6 flex flex-col flex-grow">
+                <div className="flex items-baseline justify-between gap-3 mb-2">
+                  <Link to={`/product/${product.id}`}>
+                    <h2 className="font-display text-xl font-semibold text-ink hover:text-forest transition-colors line-clamp-1">
                       {product.name}
-                    </h3>
-                    <p className="text-sm text-stone-400 font-bold uppercase tracking-wider">{product.category}</p>
-                  </div>
-                  <span className="text-xl font-bold text-emerald-700">₹{product.price.toFixed(2)}</span>
+                    </h2>
+                  </Link>
+                  <span className="font-display text-lg font-semibold text-clay shrink-0 tabular-nums">
+                    ₹{product.price.toFixed(2)}
+                  </span>
                 </div>
-                <p className="text-stone-500 text-sm line-clamp-2 mb-6">{product.description}</p>
+
+                <p className="text-sm text-muted leading-relaxed line-clamp-2 flex-grow mb-6">
+                  {product.description}
+                </p>
+
                 <div className="flex gap-3">
                   <Link
                     to={`/product/${product.id}`}
-                    className="flex-grow py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold rounded-xl transition-all text-center"
+                    className="flex-grow py-3 border border-linen-deep text-ink text-xs font-semibold tracking-[0.12em] uppercase rounded-lg hover:border-forest hover:text-forest transition-colors text-center"
                   >
-                    View Details
+                    Details
                   </Link>
                   <button
                     onClick={() => addToCart(product)}
-                    className="p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-all shadow-lg shadow-emerald-900/20"
+                    aria-label={`Add ${product.name} to cart`}
+                    className="px-5 py-3 bg-forest hover:bg-forest-dark text-paper rounded-lg transition-colors"
                   >
-                    <ShoppingCart className="h-5 w-5" />
+                    <ShoppingBag className="h-4 w-4" />
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </motion.article>
           ))}
         </AnimatePresence>
       </div>

@@ -1,12 +1,87 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   SeedSphere design tokens
+   A seed-catalogue palette: warm paper ground, forest ink,
+   clay accent. Serif display paired with a neutral UI sans.
+   ───────────────────────────────────────────────────────────── */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Grounds */
+  --color-paper: #fdfbf6;
+  --color-parchment: #f6f1e5;
+  --color-linen: #e7dfcd;
+  --color-linen-deep: #d8cdb4;
+
+  /* Ink */
+  --color-ink: #1e2a1e;
+  --color-ink-soft: #55604f;
+  --color-muted: #8b9186;
+
+  /* Forest — primary */
+  --color-forest: #2c5238;
+  --color-forest-dark: #1f3d28;
+  --color-forest-tint: #eaf0e9;
+
+  /* Clay — accent, prices, sale marks */
+  --color-clay: #b0603c;
+  --color-clay-dark: #8f4a2d;
+  --color-clay-tint: #f8ede6;
+
+  /* Bloom — wishlist / hearts */
+  --color-bloom: #b4485c;
+  --color-bloom-tint: #fbecef;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Fraunces reads best a touch tighter at display sizes. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: var(--color-forest);
+    color: var(--color-paper);
+  }
+
+  /* Visible focus for keyboard users, invisible for mouse users. */
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Letterspaced small-caps label used for categories, section eyebrows,
+     field labels — the connective tissue of the catalogue look. */
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Section header rule: a numeral, a hairline, then the title. */
+  .rule-hair {
+    height: 1px;
+    background: var(--color-linen);
   }
 }
 
@@ -18,11 +93,25 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e5e7eb;
+    background: var(--color-linen-deep);
     border-radius: 10px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #d1d5db;
+    background: var(--color-muted);
+  }
+
+  /* Subtle paper tooth — keeps large flat areas from looking plasticky. */
+  .paper-grain {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(30, 42, 30, 0.035) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  /* Arched frame, echoing botanical plate illustrations. */
+  .arch {
+    border-radius: 9999px 9999px 0.75rem 0.75rem;
   }
 }
-
